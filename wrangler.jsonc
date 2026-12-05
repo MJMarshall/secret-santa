@@ -1,0 +1,27 @@
+// Cloudflare deployment: an assets-only Worker serving the page at
+// https://marshallwhitehead.uk/secret-santa/
+// The same index.html at the repo root still works for GitHub Pages.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "secret-santa",
+  "compatibility_date": "2026-11-01",
+
+  // Copy the page into dist/secret-santa/ so asset paths match the URL path.
+  "build": {
+    "command": "rm -rf dist && mkdir -p dist/secret-santa && cp index.html dist/secret-santa/ && cp _headers dist/"
+  },
+
+  "assets": {
+    "directory": "./dist",
+    // /secret-santa redirects to /secret-santa/
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+
+  // Only this path on the domain goes to this Worker; the rest of the site is untouched.
+  "routes": [
+    { "pattern": "marshallwhitehead.uk/secret-santa*", "zone_name": "marshallwhitehead.uk" }
+  ],
+  "workers_dev": false,
+  "preview_urls": false
+}
